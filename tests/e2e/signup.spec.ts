@@ -15,7 +15,7 @@ test.describe('Módulo Sign Up (Registro de Cuenta) - Migración Cucumber a Play
   });
 
   test('TC-SIGNUP-01: Registro exitoso de nueva cuenta y verificación de login posterior', async ({ page }) => {
-    const uniqueId = `U${Date.now().toString().slice(-8)}`;
+    const uniqueId = `U${Date.now().toString().slice(-5)}${Math.random().toString(36).slice(2, 5)}`;
     const userPassword = 'P@ssw0rd2026!+';
 
     const userData: UserRegistrationData = {

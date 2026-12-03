@@ -27,7 +27,7 @@ test.describe('Flujo Completo E2E: Registro ➔ Login ➔ Catálogo ➔ Carrito 
     // -------------------------------------------------------------------------
     // PASO 1: Registro Completo con TODOS los campos (User, Account y Profile)
     // -------------------------------------------------------------------------
-    const uniqueId = `U${Date.now().toString().slice(-8)}`;
+    const uniqueId = `U${Date.now().toString().slice(-5)}${Math.random().toString(36).slice(2, 5)}`;
     const userPassword = 'P@ssw0rd2026!+';
 
     const fullUserData: UserRegistrationData = {
@@ -94,32 +94,20 @@ test.describe('Flujo Completo E2E: Registro ➔ Login ➔ Catálogo ➔ Carrito 
     await expect(page.locator('#Cart, table').first()).toContainText('EST-6');
 
     // -------------------------------------------------------------------------
-    // PASO 5: Proceder al Checkout y Orden de Compra
+    // PASO 5: Proceder al Checkout y Orden de Compra (Aserciones estrictas)
     // -------------------------------------------------------------------------
     await cartPage.proceedToCheckout();
+    await expect(page).toHaveURL(/\/order\/new/);
+    await expect(orderPage.cardNumberInput).toBeVisible();
 
-    // Si PetStore solicita reconfirmar credenciales para la orden:
-    const signonBtn = page.locator('input[name="signon"], input[value="Login"]');
-    if (await signonBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await loginPage.login(uniqueId, userPassword);
-    }
+    await orderPage.fillPaymentDetails('4444555566667777', '12/28');
+    await orderPage.clickContinue();
 
-    // Si está en el formulario de pago:
-    const continueBtn = page.locator('input[name="newOrder"], input[value="Continue"], input[type="submit"]');
-    if (await continueBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await orderPage.fillPaymentDetails('4444555566667777', '12/28');
-      await continueBtn.first().click();
-    }
+    await expect(orderPage.confirmButton).toBeVisible();
+    await orderPage.clickConfirm();
 
-    // Confirmar orden final si está disponible
-    const confirmBtn = page.getByRole('link', { name: /confirm/i });
-    if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await confirmBtn.click();
-      await expect(page.locator('text=/Thank you, your order has been submitted/i')).toBeVisible();
-    } else {
-      // Validación de persistencia del carrito y sesión
-      await expect(page.locator('#Cart, table, #Content').first()).toBeVisible();
-    }
+    await expect(orderPage.orderConfirmationMessage).toBeVisible();
+    await expect(orderPage.orderNumberHeading).toBeVisible();
 
     // -------------------------------------------------------------------------
     // PASO 6: Cierre de Sesión Limpio

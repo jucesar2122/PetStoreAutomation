@@ -13,7 +13,7 @@ test.describe('Resiliencia de Carrito y Checkout ante Error HTTP 500', () => {
     const catalogPage = new CatalogPage(page);
     const cartPage = new CartPage(page);
 
-    const uniqueId = 'U' + Date.now().toString().slice(-8);
+    const uniqueId = `U${Date.now().toString().slice(-5)}${Math.random().toString(36).slice(2, 5)}`;
     const userPassword = 'P@ssw0rd2026!+';
 
     await registerPage.open();
