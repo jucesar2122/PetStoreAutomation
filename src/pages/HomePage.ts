@@ -36,4 +36,9 @@ export class HomePage extends BasePage {
   async isLoggedIn(): Promise<boolean> {
     return await this.signOutLink.isVisible();
   }
+
+  async searchProduct(keyword: string) {
+    await this.searchInput.fill(keyword);
+    await this.searchButton.click();
+  }
 }

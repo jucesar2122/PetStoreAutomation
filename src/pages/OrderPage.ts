@@ -7,6 +7,8 @@ export class OrderPage extends BasePage {
   readonly expiryDateInput: Locator;
   readonly continueButton: Locator;
   readonly confirmButton: Locator;
+  readonly shippingAddressCheckbox: Locator;
+  readonly shipToFirstNameInput: Locator;
   readonly orderConfirmationMessage: Locator;
   readonly orderNumberHeading: Locator;
 
@@ -17,6 +19,8 @@ export class OrderPage extends BasePage {
     this.expiryDateInput = page.locator('input[name="expiryDate"], input[name="order.expiryDate"]');
     this.continueButton = page.locator('input[name="newOrder"], input[value="Continue"]').first();
     this.confirmButton = page.locator('input[value="Confirm"], button:has-text("Confirm"), a:has-text("Confirm")').first();
+    this.shippingAddressCheckbox = page.locator('input[name="shippingAddressRequired"]');
+    this.shipToFirstNameInput = page.locator('input[name="shipToFirstName"]');
     this.orderConfirmationMessage = page.getByText(/Thank you, your order has been submitted/i);
     this.orderNumberHeading = page.getByText(/Order #\d+/i);
   }
