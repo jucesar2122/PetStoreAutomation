@@ -26,6 +26,7 @@
 | `SCP-04` | **Carrito de Compras (`/cart`)** | Agregar ítems, verificar descripción/ID en tabla `#Cart`, actualizar cantidad, remover ítem y recálculo de subtotal. | `src/pages/CartPage.ts` |
 | `SCP-05` | **Checkout y Resiliencia (`/order/new`)** | Flujo estricto de compra completa hasta `Order #XXXX`, acceso sin sesión e inyección de fallo HTTP 500 (`page.route`). | `tests/e2e/e2e-order.spec.ts`, `tests/e2e/cart-resilience.spec.ts` |
 | `SCP-06` | **Pruebas Manuales y Exploratorias** | Layout visual, claridad de mensajes de error, accesibilidad por teclado (`Tab`) y sesiones exploratorias. | Criterios de modalidad `manual` |
+| `SCP-07` | **API Pet (`https://petstore.swagger.io/v2`)** | Consultar, crear, actualizar y eliminar mascotas según el contrato Swagger 1.0.9. Es un servicio distinto de la web JPetStore. Agregado el 2026-12-23. | `tests/api/pet.spec.ts`, `docs/qa-cycle/quality-gate-api.md` |
 
 ### 2.2. Fuera de Alcance (Out-of-Scope)
 | ID | Elemento Excluido | Justificación Técnica / Operativa |

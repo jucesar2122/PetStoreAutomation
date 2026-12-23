@@ -97,6 +97,38 @@ npx playwright install
 
 ---
 
+## 🔌 Pruebas de API (Swagger Petstore)
+
+Prueban el recurso `pet` de `https://petstore.swagger.io/v2` según su contrato Swagger. Es un servicio distinto de la web JPetStore y no necesita navegador.
+
+```bash
+npm run test:api   # solo API
+npm run test:e2e   # solo web
+```
+
+| Caso | Escenario | Resultado |
+| :---: | :--- | :---: |
+| `TC-API-01` | Consultar una mascota existente | 🟢 |
+| `TC-API-02` | Consultar un ID inexistente | 🟢 |
+| `TC-API-03` | Rechazar un ID no numérico | 🟢 |
+| `TC-API-04` | Rechazar un ID negativo | 🟢 |
+| `TC-API-05` | Validar tipos, campos y valores permitidos | 🟢 |
+| `TC-API-06` | Un ID fuera del límite int64 devuelve `400` | ⚠️ `DEF-04` |
+| `TC-API-07` | Actualizar una mascota guarda los cambios | 🟢 |
+| `TC-API-08` | Una mascota eliminada deja de estar disponible | 🟢 |
+| `TC-API-09` | Rechazar una mascota sin campos obligatorios | ⚠️ `DEF-05` |
+| `TC-API-10` | Rechazar una mascota con `status` no permitido | ⚠️ `DEF-06` |
+
+⚠️ marca un defecto real de la API. Playwright lo cuenta como fallo esperado y avisará si el defecto se corrige. Detalle en [`docs/qa-cycle/casos-prueba.md`](docs/qa-cycle/casos-prueba.md).
+
+```
+src/api/PetApi.ts              # Cliente de la API y validación del schema Pet
+src/fixtures/petFixtures.ts    # Datos únicos por prueba y limpieza automática
+tests/api/pet.spec.ts          # TC-API-01 a TC-API-10
+```
+
+---
+
 ## 👤 Autor
 * **Julio Delamar** — QA Engineer  
 * Taller de TesteandoYa LLC  

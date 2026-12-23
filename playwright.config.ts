@@ -24,11 +24,23 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/api/**',
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'firefox',
+      testIgnore: '**/api/**',
       use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      // Pruebas de API: no abren navegador, por eso corren una sola vez.
+      name: 'api',
+      testMatch: '**/api/**/*.spec.ts',
+      use: {
+        // La barra final es necesaria para que las rutas relativas conserven /v2.
+        baseURL: process.env.API_BASE_URL || 'https://petstore.swagger.io/v2/',
+        extraHTTPHeaders: { Accept: 'application/json' },
+      },
     },
   ],
 });

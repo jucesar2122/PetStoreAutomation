@@ -38,8 +38,10 @@
   2. Navegar a categoría `DOGS`, seleccionar producto `K9-BD-01` (Bulldog) y agregar ítem `EST-6` al carrito.
   3. Validar `Bulldog` y `EST-6` dentro de `#Cart, table`.
   4. Clic en `Proceed to Checkout` ➔ validar `/order/new` y campo `creditCard` visible.
-  5. Completar pago (`4444555566667777`, `12/28`), clic en `Continue` (`input[name="newOrder"]`), validar botón `Confirm` (`input[value="Confirm"]`) y hacer clic.
-- **Resultado Esperado:** Mensaje `"Thank you, your order has been submitted."` y encabezado `Order #\d+` visibles, seguido de cierre de sesión limpio.
+  5. Completar pago con tarjeta (`4444555566667777`, `12/28`), clic en `Continue` (`input[name="newOrder"]`), validar botón `Confirm` (`input[value="Confirm"]`) y hacer clic.
+  6. En el comprobante, validar tipo de tarjeta `Visa`, número, vencimiento, ítem `EST-6`, `Male Adult Bulldog` y `Total: $18.50`.
+  7. Abrir `My Account` → `My Orders`, localizar el mismo número de orden y abrir el detalle.
+- **Resultado Esperado:** Mensaje `"Thank you, your order has been submitted."` y `Order #\d+`. El comprobante y el detalle de `My Orders` muestran el pago con tarjeta Visa y el total `$18.50`. El checkout no ofrece pago en efectivo. Cierre de sesión limpio.
 
 ### `TC-CART-500`: Resiliencia de carrito y checkout ante error HTTP 500
 - **Prioridad:** `Must` | **Modalidad:** Automatizado (`tests/e2e/cart-resilience.spec.ts`)
@@ -105,6 +107,38 @@
 ### `TC-ORDER-02`: Envío a dirección diferente (*Ship to different address*)
 - **Prioridad:** `Could` | **Modalidad:** Automatizado (Siguiente — `order.spec.ts`)
 - **Resultado Esperado:** Al marcar `shippingAddressRequired`, permite ingresar dirección de entrega alternativa y la refleja en la confirmación de orden.
+
+---
+
+## Parte B.2 — Ola 3: API Pet (Implementados y Verificados)
+
+- **Servicio:** `https://petstore.swagger.io/v2` | **Contrato:** `swagger.json` 1.0.9 | **Código:** `tests/api/pet.spec.ts`
+- **Precondición común:** cada prueba crea su mascota con un ID único y la elimina al terminar.
+- **Origen:** `TC-API-01` a `05` son los casos TC-01 a TC-05 de la guía de clase. `TC-API-06` es el caso negativo adicional que pide la guía. `TC-API-07` a `10` responden a sus preguntas de QA sobre `PUT`, `DELETE` y `POST`.
+
+| Caso | Petición | Resultado esperado |
+| :--- | :--- | :--- |
+| `TC-API-01` | `GET /pet/{id existente}` | `200`, JSON, estructura `Pet` válida y el mismo `id` |
+| `TC-API-02` | `GET /pet/{id no registrado}` | `404` con mensaje `Pet not found` |
+| `TC-API-03` | `GET /pet/abc` | Rechazo con un código documentado (`400` o `404`), sin devolver una mascota |
+| `TC-API-04` | `GET /pet/-1` | Rechazo con un código documentado (`400` o `404`), sin devolver una mascota |
+| `TC-API-05` | `GET /pet/{id existente}` con `available`, `pending` y `sold` | `200`, tipos y campos correctos, y los mismos valores enviados al crear |
+| `TC-API-06` | `GET /pet/9223372036854775808` | `400 Invalid ID supplied`. Falla por `DEF-04` |
+| `TC-API-07` | `PUT /pet` y luego `GET` | El `GET` devuelve el nombre y el `status` nuevos |
+| `TC-API-08` | `DELETE /pet/{id}` y luego `GET` | El `GET` devuelve `404` |
+| `TC-API-09` | `POST /pet` sin `name` ni `photoUrls` | Rechazo (4xx). Falla por `DEF-05` |
+| `TC-API-10` | `POST /pet` con `status: "volando"` | Rechazo (4xx). Falla por `DEF-06` |
+
+### Defectos encontrados (observados el 2026-12-23)
+
+| ID | Esperado según el contrato | Obtenido |
+| :--- | :--- | :--- |
+| `DEF-04` | `400` ante un ID inválido | `404` con `abc`, `1.5` y `9223372036854775808`. El mensaje además expone un error interno: `java.lang.NumberFormatException` |
+| `DEF-05` | Rechazar una mascota sin `name` ni `photoUrls`, que son obligatorios | `200`, la mascota se crea |
+| `DEF-06` | Rechazar un `status` fuera de `available`, `pending` y `sold` | `200`, la mascota se crea con `status: "volando"` |
+
+- **Causa raíz:** `No declarado`. El código del servicio está fuera del alcance de este proyecto.
+- **Severidad:** `No declarado`.
 
 ---
 

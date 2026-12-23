@@ -11,6 +11,8 @@ export class OrderPage extends BasePage {
   readonly shipToFirstNameInput: Locator;
   readonly orderConfirmationMessage: Locator;
   readonly orderNumberHeading: Locator;
+  readonly contenido: Locator;
+  readonly misOrdenesLink: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -23,6 +25,26 @@ export class OrderPage extends BasePage {
     this.shipToFirstNameInput = page.locator('input[name="shipToFirstName"]');
     this.orderConfirmationMessage = page.getByText(/Thank you, your order has been submitted/i);
     this.orderNumberHeading = page.getByText(/Order #\d+/i);
+    this.contenido = page.locator('#Catalog, #Content').first();
+    this.misOrdenesLink = page.getByRole('link', { name: /my orders/i });
+  }
+
+  /** Lee el número de la orden confirmada. Falla si la pantalla no lo muestra. */
+  async leerNumeroDeOrden(): Promise<string> {
+    const texto = await this.orderNumberHeading.innerText();
+    const numero = texto.match(/Order #(\d+)/i)?.[1];
+    if (!numero) {
+      throw new Error(`La confirmación no muestra un número de orden: ${texto}`);
+    }
+    return numero;
+  }
+
+  async abrirMisOrdenes() {
+    await this.misOrdenesLink.click();
+  }
+
+  async abrirOrden(numero: string) {
+    await this.page.locator(`a[href*="orderId=${numero}"]`).click();
   }
 
   async fillPaymentDetails(cardNumber: string = '999999999999', expiry: string = '12/28') {

@@ -92,15 +92,20 @@ test.describe('Flujo Completo E2E: Registro ➔ Login ➔ Catálogo ➔ Carrito 
     // validamos que la tabla del carrito contenga el producto Bulldog
     await expect(page.locator('#Cart, table').first()).toContainText('Bulldog');
     await expect(page.locator('#Cart, table').first()).toContainText('EST-6');
+    await expect(page.locator('#Cart, table').first()).toContainText('$18.50');
 
     // -------------------------------------------------------------------------
-    // PASO 5: Proceder al Checkout y Orden de Compra (Aserciones estrictas)
+    // PASO 5: Pago con tarjeta, confirmación y comprobante de la orden
     // -------------------------------------------------------------------------
     await cartPage.proceedToCheckout();
     await expect(page).toHaveURL(/\/order\/new/);
     await expect(orderPage.cardNumberInput).toBeVisible();
+    // El checkout solo ofrece tarjeta. No hay pago en efectivo.
+    await expect(orderPage.cardTypeSelect).toBeVisible();
+    await expect(page.getByText(/cash|efectivo/i)).toHaveCount(0);
 
-    await orderPage.fillPaymentDetails('4444555566667777', '12/28');
+    const tarjeta = '4444555566667777';
+    await orderPage.fillPaymentDetails(tarjeta, '12/28');
     await orderPage.clickContinue();
 
     await expect(orderPage.confirmButton).toBeVisible();
@@ -108,14 +113,38 @@ test.describe('Flujo Completo E2E: Registro ➔ Login ➔ Catálogo ➔ Carrito 
 
     await expect(orderPage.orderConfirmationMessage).toBeVisible();
     await expect(orderPage.orderNumberHeading).toBeVisible();
+    const numeroOrden = await orderPage.leerNumeroDeOrden();
+
+    // El comprobante debe mostrar cómo se pagó, qué se compró y el importe.
+    await expect(orderPage.contenido).toContainText('Payment Details');
+    await expect(orderPage.contenido).toContainText('Visa');
+    await expect(orderPage.contenido).toContainText(tarjeta);
+    await expect(orderPage.contenido).toContainText('12/28');
+    await expect(orderPage.contenido).toContainText('EST-6');
+    await expect(orderPage.contenido).toContainText('Male Adult Bulldog');
+    await expect(orderPage.contenido).toContainText('Total: $18.50');
 
     // -------------------------------------------------------------------------
-    // PASO 6: Cierre de Sesión Limpio
+    // PASO 6: La orden queda en My Orders con el mismo pago y el mismo total
     // -------------------------------------------------------------------------
-    await homePage.openCatalog();
-    if (await homePage.isLoggedIn()) {
-      await homePage.clickSignOut();
-      await expect(homePage.signInLink).toBeVisible();
-    }
+    await homePage.myAccountLink.click();
+    await orderPage.abrirMisOrdenes();
+    await expect(page).toHaveURL(/\/order\/list/);
+    await expect(page.getByRole('link', { name: numeroOrden })).toBeVisible();
+    await expect(page.locator('body')).toContainText('$18.50');
+
+    await orderPage.abrirOrden(numeroOrden);
+    await expect(page).toHaveURL(new RegExp(`/order/view\\?orderId=${numeroOrden}`));
+    await expect(orderPage.contenido).toContainText(`Order #${numeroOrden}`);
+    await expect(orderPage.contenido).toContainText('Visa');
+    await expect(orderPage.contenido).toContainText(tarjeta);
+    await expect(orderPage.contenido).toContainText('Male Adult Bulldog');
+    await expect(orderPage.contenido).toContainText('Total: $18.50');
+
+    // -------------------------------------------------------------------------
+    // PASO 7: Cierre de Sesión Limpio
+    // -------------------------------------------------------------------------
+    await homePage.clickSignOut();
+    await expect(homePage.signInLink).toBeVisible();
   });
 });
